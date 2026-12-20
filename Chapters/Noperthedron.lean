@@ -76,7 +76,7 @@ C_3\coloneqq
 \]
 ```
 
-:::lemma_ "lem:c1_c2_c3_norms" (lean := "Noperthedron.c1_norm_one, Noperthedron.c2_norm_bound, Noperthedron.c3_norm_bound")
+:::lemma_ "lem:c1_c2_c3_norms" (lean := "Noperthedron.C₁_norm_one, Noperthedron.C₂_norm_bound, Noperthedron.C₃_norm_bound")
 $`\| C_1 \| = 1`,
 $`\frac{98}{100} < \| C_2 \| < \frac{99}{100}`, and
 $`\frac{98}{100} < \| C_3 \| < \frac{99}{100}`.
@@ -85,7 +85,7 @@ $`\frac{98}{100} < \| C_3 \| < \frac{99}{100}`.
 ```tex
 \begin{lemma}
 \label{lem:c1_c2_c3_norms}
-\lean{Noperthedron.c1_norm_one, Noperthedron.c2_norm_bound, Noperthedron.c3_norm_bound}
+\lean{Noperthedron.C₁_norm_one, Noperthedron.C₂_norm_bound, Noperthedron.C₃_norm_bound}
 \leanok
 $\| C_1 \| = 1$,
 $\frac{98}{100} < \| C_2 \| < \frac{99}{100}$, and

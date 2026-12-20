@@ -44,13 +44,13 @@ some normalized coordinates $t \in [-1,1]^5$, where $X_i(t) = (c_i + h_i t_i) / 
 ```
 
 Only the last three coordinates enter the support polynomials.
-The view signs use the first two coordinates. The orbit test uses
-the endpoints of all five intervals.
+The view signs use the first two coordinates. The orbit test minimizes over the last
+three coordinates at each corner of the viewing rectangle.
 
 ```tex
 Only the last three coordinates enter the support polynomials.
-The view signs use the first two coordinates. The orbit test uses
-the endpoints of all five intervals.
+The view signs use the first two coordinates. The orbit test minimizes over the last
+three coordinates at each corner of the viewing rectangle.
 ```
 
 :::definition "def:bad" (lean := "Cayley.Projective.PointOK, Cayley.Projective.Excluded") (uses := "def:box, def:reduced")
@@ -236,9 +236,13 @@ tabulated inner point $\hat S$ is at most $\epsilon$.
 ```
 
 :::proof "lem:scores"
-One packed comparison uses 90 slots of 320 bits to compare $`q` with all
-tabulated scores. The checker bounds the digits to prevent carries.
-At contact it requires a margin of $`2E` over every other vertex.
+Pack each coordinate of the 90 tabulated vertices with weights
+$`T^i` for $`T=2^{128}`. By linearity, one dot product gives the packed
+scores. Subtract these from the packed threshold, which is $`q` in
+each slot, or $`q-2E` at contact with the paired vertex exempted.
+In integer units the checker bounds each difference in absolute value
+by a number strictly below $`T/2`. Adding $`T/2` per slot makes the
+high bit a sign test, as in {bpref "lem:polar_packed"}[].
 Each score changes by at most $`E` under the coordinate errors.
 The vertex numerators are multiples of eight, so the blend is exact
 on the stored grid. Its error is a convex combination of endpoint errors.
@@ -247,9 +251,13 @@ on the stored grid. Its error is a convex combination of endpoint errors.
 ```tex
 \begin{proof}
 \leanok
-One packed comparison uses 90 slots of 320 bits to compare $q$ with all
-tabulated scores. The checker bounds the digits to prevent carries.
-At contact it requires a margin of $2E$ over every other vertex.
+Pack each coordinate of the 90 tabulated vertices with weights
+$T^i$ for $T=2^{128}$. By linearity, one dot product gives the packed
+scores. Subtract these from the packed threshold, which is $q$ in
+each slot, or $q-2E$ at contact with the paired vertex exempted.
+In integer units the checker bounds each difference in absolute value
+by a number strictly below $T/2$. Adding $T/2$ per slot makes the
+high bit a sign test, as in Lemma~\ref{lem:polar_packed}.
 Each score changes by at most $E$ under the coordinate errors.
 The vertex numerators are multiples of eight, so the blend is exact
 on the stored grid. Its error is a convex combination of endpoint errors.
@@ -389,9 +397,10 @@ $q-E>0$. The view signs complete the witness.
 
 # Domain leaves
 
-:::definition "def:dom_leaf" (lean := "Cayley.Checker.domain, Cayley.Checker.frame, Cayley.Checker.corner, Cayley.Projective.Beats") (uses := "def:reduced, def:box, def:charts")
+:::definition "def:dom_leaf" (lean := "Cayley.Checker.domain, Cayley.Checker.frame, Cayley.Checker.poseMin, Cayley.Projective.Beats") (uses := "def:reduced, def:box, def:charts")
 A domain leaf fixes a competing base $`a`, a phase index $`k`, a half-turn
-bit $`e` and a sign $`\sigma\in\{-1,1\}`. At all 32 corners it tests
+bit $`e` and a sign $`\sigma\in\{-1,1\}`. At each of the four corners of the
+viewing rectangle it tests whether every rotation in the box satisfies
 
 $$`
  \sigma\langle N_e q_j(r)\widehat G_k,A_a\rangle
@@ -404,11 +413,12 @@ in the unscaled units of {bpref "def:orbit_score"}[].
 ```tex
 \begin{definition}
 \label{def:dom_leaf}
-\lean{Cayley.Checker.domain, Cayley.Checker.frame, Cayley.Checker.corner, Cayley.Projective.Beats}
+\lean{Cayley.Checker.domain, Cayley.Checker.frame, Cayley.Checker.poseMin, Cayley.Projective.Beats}
 \leanok
 \uses{def:reduced, def:box, def:charts}
 A domain leaf fixes a competing base $a$, a phase index $k$, a half-turn
-bit $e$ and a sign $\sigma\in\{-1,1\}$. At all 32 corners it tests
+bit $e$ and a sign $\sigma\in\{-1,1\}$. At each of the four corners of the
+viewing rectangle it tests whether every rotation in the box satisfies
 \[
  \sigma\langle N_e q_j(r)\widehat G_k,A_a\rangle
  > \|N_e\|\,(\|A_j\|^2+2^{-60})
@@ -417,14 +427,14 @@ in the unscaled units of Definition~\ref{def:orbit_score}.
 \end{definition}
 ```
 
-:::theorem "thm:dom_leaf_sound" (lean := "Cayley.Projective.corners, Cayley.Projective.beats_box, Cayley.Projective.corner_beats, Cayley.Projective.domain_sound") (uses := "def:dom_leaf, lem:quat_score, lem:group_approx")
+:::theorem "thm:dom_leaf_sound" (lean := "Cayley.Projective.poseMin_le, Cayley.Projective.beats_mix, Cayley.Projective.beats_box, Cayley.Projective.corner_beats, Cayley.Projective.domain_sound") (uses := "def:dom_leaf, lem:quat_score, lem:group_approx")
 A passing domain leaf contains no admissible point.
 :::
 
 ```tex
 \begin{theorem}
 \label{thm:dom_leaf_sound}
-\lean{Cayley.Projective.corners, Cayley.Projective.beats_box, Cayley.Projective.corner_beats, Cayley.Projective.domain_sound}
+\lean{Cayley.Projective.poseMin_le, Cayley.Projective.beats_mix, Cayley.Projective.beats_box, Cayley.Projective.corner_beats, Cayley.Projective.domain_sound}
 \leanok
 \uses{def:dom_leaf, lem:quat_score, lem:group_approx}
 A passing domain leaf contains no admissible point.
@@ -432,13 +442,18 @@ A passing domain leaf contains no admissible point.
 ```
 
 :::proof "thm:dom_leaf_sound"
-The integer checker clears the positive denominators, checks the sign
-and squares the two sides to remove the norm. The same sign is used
-throughout the box. The left side is affine in each variable separately
-because the view and pose depend on disjoint sets of variables.
-The right side is convex in each variable by the triangle inequality.
-The strict inequality therefore persists between the endpoints of each
-interval. Interpolate one coordinate at a time to cover the entire box.
+Fix a viewing corner. The left side has the form
+$`C+\rho(\alpha+\beta s_0+\gamma s_1)`, while the right side is constant.
+On a coordinate interval with centre $`l` and radius $`h`, the minimum
+of $`mx` is $`ml-|m|h`. Since $`\rho\ge0`, we may first minimize the
+two direction terms independently and then minimize the resulting
+linear term in $`\rho`. The integer checker clears positive denominators,
+checks positivity of this minimum and squares both sides to remove the norm.
+
+Now fix any rotation in the box. With the same sign at all four
+viewing corners, the left side is affine in each viewing coordinate.
+The right side is convex in each by the triangle inequality.
+The strict inequality persists as we interpolate along each axis.
 By {bpref "lem:group_approx"}[] the corresponding exact score strictly
 beats the winner, contradicting {bpref "lem:quat_score"}[].
 :::
@@ -446,13 +461,18 @@ beats the winner, contradicting {bpref "lem:quat_score"}[].
 ```tex
 \begin{proof}
 \leanok
-The integer checker clears the positive denominators, checks the sign
-and squares the two sides to remove the norm. The same sign is used
-throughout the box. The left side is affine in each variable separately
-because the view and pose depend on disjoint sets of variables.
-The right side is convex in each variable by the triangle inequality.
-The strict inequality therefore persists between the endpoints of each
-interval. Interpolate one coordinate at a time to cover the entire box.
+Fix a viewing corner. The left side has the form
+$C+\rho(\alpha+\beta s_0+\gamma s_1)$, while the right side is constant.
+On a coordinate interval with centre $l$ and radius $h$, the minimum
+of $mx$ is $ml-|m|h$. Since $\rho\ge0$, we may first minimize the
+two direction terms independently and then minimize the resulting
+linear term in $\rho$. The integer checker clears positive denominators,
+checks positivity of this minimum and squares both sides to remove the norm.
+
+Now fix any rotation in the box. With the same sign at all four
+viewing corners, the left side is affine in each viewing coordinate.
+The right side is convex in each by the triangle inequality.
+The strict inequality persists as we interpolate along each axis.
 By Lemma~\ref{lem:group_approx} the corresponding exact score strictly
 beats the winner, contradicting Lemma~\ref{lem:quat_score}.
 \end{proof}

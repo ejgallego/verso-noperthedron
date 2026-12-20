@@ -138,14 +138,14 @@ interpolation recovers the exact lift.
 \end{proof}
 ```
 
-:::lemma_ "lem:polar_packed" (lean := "Cayley.Checker.grid, Cayley.Checker.polarData, Cayley.Checker.polar, Cayley.Polar.packed, Cayley.Polar.vertex_bound, Cayley.Polar.eval_bound, Cayley.Pack.testBit_packN, Cayley.Polar.signs, Cayley.Polar.entries") (uses := "def:polar_gap")
+:::lemma_ "lem:polar_packed" (lean := "Cayley.Checker.grid, Cayley.Checker.polarData, Cayley.Checker.polar, Cayley.Polar.packed, Cayley.Polar.vertex_bound, Cayley.Polar.eval_bound, Cayley.Pack.sign_of_bit, Cayley.Pack.signs, Cayley.Polar.entries") (uses := "def:polar_gap")
 *Packed corner pairs.* If the integer test passes, $`A(p_i,p_j)\ge0` for every pair of corners.
 :::
 
 ```tex
 \begin{lemma}[Packed corner pairs]
 \label{lem:polar_packed}
-\lean{Cayley.Checker.grid, Cayley.Checker.polarData, Cayley.Checker.polar, Cayley.Polar.packed, Cayley.Polar.vertex_bound, Cayley.Polar.eval_bound, Cayley.Pack.testBit_packN, Cayley.Polar.signs, Cayley.Polar.entries}
+\lean{Cayley.Checker.grid, Cayley.Checker.polarData, Cayley.Checker.polar, Cayley.Polar.packed, Cayley.Polar.vertex_bound, Cayley.Polar.eval_bound, Cayley.Pack.sign_of_bit, Cayley.Pack.signs, Cayley.Polar.entries}
 \leanok
 \uses{def:polar_gap}
 If the integer test passes, $A(p_i,p_j)\ge0$ for every pair of corners.

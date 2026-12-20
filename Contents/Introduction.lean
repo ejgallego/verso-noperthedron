@@ -59,7 +59,7 @@ whose shadow cannot lie strictly inside the outer shadow. The details differ in 
 - **Bounds on boxes.** The support gap is quadratic in lifted rotation
      coordinates. We check its bilinear form on every pair of lifted corners
      (Chapter {ref "chap:polybounds"}[Quadratic forms on a box]).
-     The symmetry test checks the corners of each box.
+     The symmetry test minimizes over rotations at each viewing corner.
      Chapter {ref "chap:data"}[Irrational data] controls the errors in the fixed tables.
 
 ```tex
@@ -79,7 +79,7 @@ whose shadow cannot lie strictly inside the outer shadow. The details differ in 
 \item \textbf{Bounds on boxes.} The support gap is quadratic in lifted rotation
   coordinates. We check its bilinear form on every pair of lifted corners
   (Chapter~\ref{chap:polybounds}).
-  The symmetry test checks the corners of each box.
+  The symmetry test minimizes over rotations at each viewing corner.
   Chapter~\ref{chap:data} controls the errors in the fixed tables.
 \end{itemize}
 ```

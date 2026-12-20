@@ -102,14 +102,14 @@ and all centres and radii are doubled, so that box coordinates stay integers. Th
 again satisfy the bounds of Definition~\ref{def:box}, and so do the root boxes.
 ```
 
-:::lemma_ "lem:split_cover" (lean := "Cayley.split_cover, Cayley.split_inv") (uses := "def:kcheck")
+:::lemma_ "lem:split_cover" (lean := "Cayley.split_cover") (uses := "def:kcheck")
 Every point of a box is a point of one of its two halves.
 :::
 
 ```tex
 \begin{lemma}
 \label{lem:split_cover}
-\lean{Cayley.split_cover, Cayley.split_inv}
+\lean{Cayley.split_cover}
 \leanok
 \uses{def:kcheck}
 Every point of a box is a point of one of its two halves.
@@ -224,7 +224,7 @@ these inequalities. A nonpositive $d$ leads to further subdivision.
 ```
 
 The search is untrusted. The elaborator submits small subtrees
-of at most 16 leaves to the Lean kernel. For each such subtree the proposed
+of at most four leaves to the Lean kernel. For each such subtree the proposed
 proof of acceptance is `Eq.refl true`, so the kernel must reduce the
 integer checker to `true`. {bpref "lem:certified_split"}[] then
 combines these results into certificates for the root boxes without repeating
@@ -232,7 +232,7 @@ the leaf checks.
 
 ```tex
 The search is untrusted. The elaborator submits small subtrees
-of at most 16 leaves to the Lean kernel. For each such subtree the proposed
+of at most four leaves to the Lean kernel. For each such subtree the proposed
 proof of acceptance is \texttt{Eq.refl true}, so the kernel must reduce the
 integer checker to \texttt{true}. Lemma~\ref{lem:certified_split} then
 combines these results into certificates for the root boxes without repeating
