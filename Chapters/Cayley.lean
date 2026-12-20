@@ -72,6 +72,22 @@ The numerator $N(r)$ is a polynomial with integer coefficients, defined over any
 commutative ring, and the denominator is positive.
 ```
 
+Geometrically, if $`a` is a unit vector and $`-\pi < \theta < \pi`, then
+$`r = \tan(\theta/2)\,a` gives the rotation through angle $`\theta` about $`a`.
+In particular, $`r = 0` gives the identity, and small $`r` describes a small rotation.
+A single Cayley chart misses rotations through angle $`\pi`; the chart bases in
+{bpref "def:charts"}[] allow the reduction to cover each symmetry orbit
+using bounded Cayley coordinates.
+
+```tex
+Geometrically, if $a$ is a unit vector and $-\pi < \theta < \pi$, then
+$r = \tan(\theta/2)\,a$ gives the rotation through angle $\theta$ about $a$.
+In particular, $r = 0$ gives the identity, and small $r$ describes a small rotation.
+A single Cayley chart misses rotations through angle $\pi$; the chart bases in
+Definition~\ref{def:charts} allow the reduction to cover each symmetry orbit
+using bounded Cayley coordinates.
+```
+
 :::lemma_ "lem:cayley_so3" (lean := "Cayley.cayleyMatrix_mem_SO3, Cayley.cayleyDenom_pos") (uses := "def:cayley")
 $`D(r) > 0` and $`\mathrm{Cay}(r) \in SO(3)` for every $`r \in \R^3`.
 :::
@@ -97,7 +113,7 @@ Direct computation: $N(r) N(r)^T = D(r)^2 I$ and $\det N(r) = D(r)^3$.
 \end{proof}
 ```
 
-:::lemma_ "lem:cayley_rodrigues" (lean := "Cayley.cayleyMatrix_apply_sub, Cayley.num_sub_denom") (uses := "def:cayley")
+:::lemma_ "lem:cayley_rodrigues" (lean := "Cayley.num_sub_denom") (uses := "def:cayley")
 *Rodrigues form.* For every $`S \in \R^3`,
 
 $$`
@@ -110,7 +126,7 @@ Equivalently $`\mathrm{Cay}(r) S - S = \frac{2}{D(r)} \bigl(r \times S + r \time
 ```tex
 \begin{lemma}[Rodrigues form]
 \label{lem:cayley_rodrigues}
-\lean{Cayley.cayleyMatrix_apply_sub, Cayley.num_sub_denom}
+\lean{Cayley.num_sub_denom}
 \leanok
 \uses{def:cayley}
 For every $S \in \R^3$,
@@ -134,14 +150,14 @@ $r \times (r \times S) = r (r \cdot S) - |r|^2 S$.
 \end{proof}
 ```
 
-The Rodrigues form is the source of the blow-up identity
-({bpref "lem:blowup_identity"}[]): the difference $`\mathrm{Cay}(r) S - S` is divisible
-by $`r`.
+Substitute $`r=\rho c` in the Rodrigues formula. Both terms of
+$`D(r)(\mathrm{Cay}(r) S - S)` contain a factor $`\rho`.
+This gives the contact identity in {bpref "lem:paired"}[].
 
 ```tex
-The Rodrigues form is the source of the blow-up identity
-(Lemma~\ref{lem:blowup_identity}): the difference $\mathrm{Cay}(r) S - S$ is divisible
-by $r$.
+Substitute $r=\rho c$ in the Rodrigues formula. Both terms of
+$D(r)(\mathrm{Cay}(r) S - S)$ contain a factor $\rho$.
+This gives the contact identity in Lemma~\ref{lem:paired}.
 ```
 
 :::lemma_ "lem:cayley_trace" (lean := "Cayley.trace_cayleyMatrix") (uses := "def:cayley")
@@ -169,147 +185,107 @@ Direct computation.
 \end{proof}
 ```
 
-:::theorem "thm:cayley_surj" (lean := "Cayley.exists_cayleyMatrix_of_trace_nonneg") (uses := "lem:cayley_so3")
-Every $`A \in SO(3)` with $`\tr A \ge 0` is $`\mathrm{Cay}(r)` for some $`r` with
-$`|r|^2 \le 3`.
+:::theorem "thm:cayley_surj" (lean := "Cayley.exists_cayleyMatrix_of_trace") (uses := "lem:cayley_so3")
+Every $`A \in SO(3)` with $`1+\tr A>0` is $`\mathrm{Cay}(r)` for some $`r`.
 :::
 
 ```tex
 \begin{theorem}
 \label{thm:cayley_surj}
-\lean{Cayley.exists_cayleyMatrix_of_trace_nonneg}
+\lean{Cayley.exists_cayleyMatrix_of_trace}
 \leanok
 \uses{lem:cayley_so3}
-Every $A \in SO(3)$ with $\tr A \ge 0$ is $\mathrm{Cay}(r)$ for some $r$ with
-$|r|^2 \le 3$.
+Every $A \in SO(3)$ with $1+\tr A>0$ is $\mathrm{Cay}(r)$ for some $r$.
 \end{theorem}
 ```
 
-:::proof "thm:cayley_surj" (uses := "lem:axis_angle")
-Write $`A` as a rotation by angle $`\gamma \in (-\pi, \pi]` about a unit axis $`a`
-({bpref "lem:axis_angle"}[]). Then $`\tr A = 1 + 2 \cos\gamma \ge 0` gives
-$`\cos\gamma \ge -1/2`. Put $`c = \sin\gamma / (1 + \cos\gamma) = \tan(\gamma/2)` and
-$`r = c\,a`. Then $`c^2 = (1 - \cos\gamma)/(1 + \cos\gamma) \le 3`, and comparing the
-Rodrigues forms of $`A` and of $`\mathrm{Cay}(r)` gives $`A = \mathrm{Cay}(r)`.
+:::proof "thm:cayley_surj"
+Let $`d = 1 + \tr A > 0` and let $`r = (A_{21} - A_{12},\ A_{02} - A_{20},\ A_{10} - A_{01}) / d`
+be the skew part of $`A` divided by $`d`. (In terms of the unit quaternion $`(q_0, q)` of $`A`,
+$`d = 4 q_0^2` and $`r = q / q_0`.) A rotation satisfies $`A A^T = A^T A = I` and is its own
+cofactor matrix. These quadratic relations give, by linear combination,
+
+$$`
+r_0^2 = \frac{1 + A_{00} - A_{11} - A_{22}}{d}, \qquad
+r_0 r_1 = \frac{A_{01} + A_{10}}{d},
+`
+
+and the four similar identities for the other squares and products. Hence
+$`|r|^2 = (3 - \tr A)/d` and $`D(r) = 4/d`, and substituting the six identities into
+the entries of $`N(r)/D(r)` gives $`A`.
 :::
 
 ```tex
 \begin{proof}
 \leanok
-\uses{lem:axis_angle}
-Write $A$ as a rotation by angle $\gamma \in (-\pi, \pi]$ about a unit axis $a$
-(Lemma~\ref{lem:axis_angle}). Then $\tr A = 1 + 2 \cos\gamma \ge 0$ gives
-$\cos\gamma \ge -1/2$. Put $c = \sin\gamma / (1 + \cos\gamma) = \tan(\gamma/2)$ and
-$r = c\,a$. Then $c^2 = (1 - \cos\gamma)/(1 + \cos\gamma) \le 3$, and comparing the
-Rodrigues forms of $A$ and of $\mathrm{Cay}(r)$ gives $A = \mathrm{Cay}(r)$.
+Let $d = 1 + \tr A > 0$ and let $r = (A_{21} - A_{12},\ A_{02} - A_{20},\ A_{10} - A_{01}) / d$
+be the skew part of $A$ divided by $d$. (In terms of the unit quaternion $(q_0, q)$ of $A$,
+$d = 4 q_0^2$ and $r = q / q_0$.) A rotation satisfies $A A^T = A^T A = I$ and is its own
+cofactor matrix. These quadratic relations give, by linear combination,
+\[
+  r_0^2 = \frac{1 + A_{00} - A_{11} - A_{22}}{d}, \qquad
+  r_0 r_1 = \frac{A_{01} + A_{10}}{d},
+\]
+and the four similar identities for the other squares and products. Hence
+$|r|^2 = (3 - \tr A)/d$ and $D(r) = 4/d$, and substituting the six identities into
+the entries of $N(r)/D(r)$ gives $A$.
 \end{proof}
 ```
 
-:::lemma_ "lem:axis_angle" (lean := "Cayley.BalancedSupport.exists_axisAngle, Cayley.BalancedSupport.AxisAngle.matrix_trace_eq")
-*Axis-angle form.* Every $`A \in SO(3)` is a rotation by some angle $`\gamma \in (-\pi, \pi]` about some unit
-axis $`a`:
-$`A v - v = \sin\gamma\; a \times v + (1 - \cos\gamma)\; a \times (a \times v)`.
-Its trace is $`1 + 2\cos\gamma`.
-:::
+# Projective views
 
-```tex
-\begin{lemma}[Axis-angle form]
-\label{lem:axis_angle}
-\lean{Cayley.BalancedSupport.exists_axisAngle, Cayley.BalancedSupport.AxisAngle.matrix_trace_eq}
-\leanok
-Every $A \in SO(3)$ is a rotation by some angle $\gamma \in (-\pi, \pi]$ about some unit
-axis $a$:
-$A v - v = \sin\gamma\; a \times v + (1 - \cos\gamma)\; a \times (a \times v)$.
-Its trace is $1 + 2\cos\gamma$.
-\end{lemma}
-```
+:::definition "def:view" (lean := "Cayley.Projective.view")
+For $`(u,v)\in [0,1]^2` put
 
-:::proof "lem:axis_angle"
-Every element of $`SO(3)` is orthogonally conjugate to a rotation $`R_z(\gamma)` about the
-$`z`-axis; transport the formula for $`R_z(\gamma)` along the conjugating frame.
-:::
+$$`
+n(u,v)=(u,\tfrac{57}{128}uv,1-u).
+`
 
-```tex
-\begin{proof}
-\leanok
-Every element of $SO(3)$ is orthogonally conjugate to a rotation $R_z(\gamma)$ about the
-$z$-axis; transport the formula for $R_z(\gamma)$ along the conjugating frame.
-\end{proof}
-```
-
-# Outer views
-
-:::definition "def:outer_rot" (lean := "Cayley.outerRot") (uses := "def:cayley")
-For $`(u, v) \in \R^2` let $`s(u, v) = \mathrm{Cay}(v, -u, 0)`.
+The screen in object coordinates is the plane perpendicular to $`n(u,v)`.
 :::
 
 ```tex
 \begin{definition}
-\label{def:outer_rot}
-\lean{Cayley.outerRot}
+\label{def:view}
+\lean{Cayley.Projective.view}
 \leanok
-\uses{def:cayley}
-For $(u, v) \in \R^2$ let $s(u, v) = \mathrm{Cay}(v, -u, 0)$.
+For $(u,v)\in [0,1]^2$ put
+\[
+ n(u,v)=(u,\tfrac{57}{128}uv,1-u).
+\]
+The screen in object coordinates is the plane perpendicular to $n(u,v)$.
 \end{definition}
 ```
 
-:::lemma_ "lem:outer_view" (lean := "Cayley.outerRot_row2") (uses := "def:outer_rot")
-The third row of $`s(u, v)`, the *view* $`s(u,v)^T e_z`, is the inverse
-stereographic image
-
-$$`
-\frac{(2u,\ 2v,\ 1 - u^2 - v^2)}{1 + u^2 + v^2}.
-`
+:::lemma_ "lem:outer_view" (lean := "Cayley.Projective.view_square") (uses := "def:view")
+Every unit vector $`(x,y,z)` with $`x,z\ge 0` and $`0\le y\le 57x/128`
+is a positive multiple of $`n(u,v)` for some $`(u,v)\in [0,1]^2`.
 :::
 
 ```tex
 \begin{lemma}
 \label{lem:outer_view}
-\lean{Cayley.outerRot_row2}
+\lean{Cayley.Projective.view_square}
 \leanok
-\uses{def:outer_rot}
-The third row of $s(u, v)$, the \emph{view} $s(u,v)^T e_z$, is the inverse
-stereographic image
-\[
-  \frac{(2u,\ 2v,\ 1 - u^2 - v^2)}{1 + u^2 + v^2}.
-\]
+\uses{def:view}
+Every unit vector $(x,y,z)$ with $x,z\ge 0$ and $0\le y\le 57x/128$
+is a positive multiple of $n(u,v)$ for some $(u,v)\in [0,1]^2$.
 \end{lemma}
 ```
 
 :::proof "lem:outer_view"
-Direct computation.
+If $`x+z=0` then all three coordinates vanish. Thus $`x+z>0`.
+Intersect the ray with the plane $`x+z=1` by setting $`u=x/(x+z)`.
+For $`x>0` take $`v=128y/(57x)`. At the pole $`x=0` any $`v` works.
+Then $`(x,y,z)=(x+z)n(u,v)`.
 :::
 
 ```tex
 \begin{proof}
 \leanok
-Direct computation.
-\end{proof}
-```
-
-:::lemma_ "lem:outer_unique" (lean := "Cayley.eq_Rz_mul_outerRot") (uses := "lem:outer_view")
-If $`R \in SO(3)` has the same third row as $`s(u, v)`, then
-$`R = R_z(\gamma)\, s(u, v)` for some $`\gamma`.
-:::
-
-```tex
-\begin{lemma}
-\label{lem:outer_unique}
-\lean{Cayley.eq_Rz_mul_outerRot}
-\leanok
-\uses{lem:outer_view}
-If $R \in SO(3)$ has the same third row as $s(u, v)$, then
-$R = R_z(\gamma)\, s(u, v)$ for some $\gamma$.
-\end{lemma}
-```
-
-:::proof "lem:outer_unique"
-$`R\, s(u,v)^T` fixes $`e_z`, so it is a rotation about the $`z`-axis.
-:::
-
-```tex
-\begin{proof}
-\leanok
-$R\, s(u,v)^T$ fixes $e_z$, so it is a rotation about the $z$-axis.
+If $x+z=0$ then all three coordinates vanish. Thus $x+z>0$.
+Intersect the ray with the plane $x+z=1$ by setting $u=x/(x+z)$.
+For $x>0$ take $v=128y/(57x)$. At the pole $x=0$ any $v$ works.
+Then $(x,y,z)=(x+z)n(u,v)$.
 \end{proof}
 ```

@@ -123,7 +123,7 @@ so $|z_k - \hat z_k| \le k\, 2^{-75}$.
 \end{proof}
 ```
 
-:::lemma_ "lem:vertex_approx" (lean := "Cayley.cTab_err, Cayley.vertex_approx, Cayley.Pack.vR_err") (uses := "lem:trig_table, def:noperthedron")
+:::lemma_ "lem:vertex_approx" (lean := "Cayley.cTab_err, Cayley.vtxZ, Cayley.vertex_approx, Cayley.vertexCoord_err, Cayley.vS_eq, Cayley.vR_err") (uses := "lem:trig_table, def:noperthedron")
 Every coordinate of every tabulated vertex is within $`2^{-60}` of the corresponding
 coordinate of the true vertex of $`\PPP`.
 :::
@@ -131,7 +131,7 @@ coordinate of the true vertex of $`\PPP`.
 ```tex
 \begin{lemma}
 \label{lem:vertex_approx}
-\lean{Cayley.cTab_err, Cayley.vertex_approx, Cayley.Pack.vR_err}
+\lean{Cayley.cTab_err, Cayley.vtxZ, Cayley.vertex_approx, Cayley.vertexCoord_err, Cayley.vS_eq, Cayley.vR_err}
 \leanok
 \uses{lem:trig_table, def:noperthedron}
 Every coordinate of every tabulated vertex is within $2^{-60}$ of the corresponding
@@ -140,53 +140,67 @@ coordinate of the true vertex of $\PPP$.
 ```
 
 :::proof "lem:vertex_approx"
-The points $`C_1, C_2, C_3` are rational and tabulated within $`2^{-80}`. A vertex is
-$`\pm R_z(2\pi k/15) C_i`; the error of a product of approximations is bounded by the sum
-of the errors, since all factors are bounded by $`1`.
+The points $`C_1, C_2, C_3` are rational and are rounded to integers $`\hat C_i` over $`2^{80}`.
+The products $`\pm \hat R_z(2\pi k/15)\, \hat C_i` have denominator $`2^{160}`.
+The error of each product of two factors is bounded by the sum of their errors,
+since the factors have absolute value at most $`1`. Thus the coordinate error is
+at most $`2(2^{-71} + 2^{-80}) \le 2^{-61}`.
+
+The checker rounds each coordinate to the nearest multiple of $`2^{-77}` and
+stores it as an integer over $`2^{80}`. The extra error is at most $`2^{-78}`,
+so the total is below $`2^{-60}`. Each stored integer is divisible by eight,
+which makes the blends in {bpref "def:gap_leaf"}[] exact on this grid.
 :::
 
 ```tex
 \begin{proof}
 \leanok
-The points $C_1, C_2, C_3$ are rational and tabulated within $2^{-80}$. A vertex is
-$\pm R_z(2\pi k/15) C_i$; the error of a product of approximations is bounded by the sum
-of the errors, since all factors are bounded by $1$.
+The points $C_1, C_2, C_3$ are rational and are rounded to integers $\hat C_i$ over $2^{80}$.
+The products $\pm \hat R_z(2\pi k/15)\, \hat C_i$ have denominator $2^{160}$.
+The error of each product of two factors is bounded by the sum of their errors,
+since the factors have absolute value at most $1$. Thus the coordinate error is
+at most $2(2^{-71} + 2^{-80}) \le 2^{-61}$.
+
+The checker rounds each coordinate to the nearest multiple of $2^{-77}$ and
+stores it as an integer over $2^{80}$. The extra error is at most $2^{-78}$,
+so the total is below $2^{-60}$. Each stored integer is divisible by eight,
+which makes the blends in Definition~\ref{def:gap_leaf} exact on this grid.
 \end{proof}
 ```
 
-:::lemma_ "lem:group_approx" (lean := "Cayley.group_approx") (uses := "lem:trig_table")
-Every entry of every tabulated rotation $`\hat g_k` is within $`2^{-60}` of the
-corresponding entry of $`g_k = R_z(2\pi k/15)`.
+:::lemma_ "lem:group_approx" (lean := "Cayley.Projective.norm_delta, Cayley.Projective.norm_rot, Cayley.Projective.no_winner") (uses := "lem:trig_table, def:charts")
+Write $`\widehat G_k` for the quaternion obtained by using the two table
+entries in $`G_k`. With the unscaled bases of {bpref "def:orbit_score"}[],
+the change in $`\langle N_e q_j(r)G_k,A_a\rangle` is at most
+$`2^{-60}\|N_e\|` on the reduced domain.
 :::
 
 ```tex
 \begin{lemma}
 \label{lem:group_approx}
-\lean{Cayley.group_approx}
+\lean{Cayley.Projective.norm_delta, Cayley.Projective.norm_rot, Cayley.Projective.no_winner}
 \leanok
-\uses{lem:trig_table}
-Every entry of every tabulated rotation $\hat g_k$ is within $2^{-60}$ of the
-corresponding entry of $g_k = R_z(2\pi k/15)$.
+\uses{lem:trig_table, def:charts}
+Write $\widehat G_k$ for the quaternion obtained by using the two table
+entries in $G_k$. With the unscaled bases of Definition~\ref{def:orbit_score},
+the change in $\langle N_e q_j(r)G_k,A_a\rangle$ is at most
+$2^{-60}\|N_e\|$ on the reduced domain.
 \end{lemma}
 ```
 
 :::proof "lem:group_approx"
-Immediate from {bpref "lem:trig_table"}[].
+{bpref "lem:trig_table"}[] gives $`\|\widehat G_k-G_k\|\le 2^{-70}`.
+The bases have norm at most one, and $`\|(1,r)\|\le 4`.
+Multiplicativity of the quaternion norm and the Cauchy--Schwarz
+inequality bound the error by $`4\cdot2^{-70}\|N_e\|`.
 :::
 
 ```tex
 \begin{proof}
 \leanok
-Immediate from Lemma~\ref{lem:trig_table}.
+Lemma~\ref{lem:trig_table} gives $\|\widehat G_k-G_k\|\le 2^{-70}$.
+The bases have norm at most one, and $\|(1,r)\|\le 4$.
+Multiplicativity of the quaternion norm and the Cauchy--Schwarz
+inequality bound the error by $4\cdot2^{-70}\|N_e\|$.
 \end{proof}
-```
-
-The pairing used in the blow-up of chart 4 is exact: $`\tau` maps true vertices to true
-vertices ({bpref "lem:tau_pair"}[]), and the blow-up bracket $`L` is linear in $`S`, so the
-same vertex error bound applies to it.
-
-```tex
-The pairing used in the blow-up of chart 4 is exact: $\tau$ maps true vertices to true
-vertices (Lemma~\ref{lem:tau_pair}), and the blow-up bracket $L$ is linear in $S$, so the
-same vertex error bound applies to it.
 ```

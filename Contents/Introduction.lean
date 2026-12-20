@@ -33,63 +33,63 @@ using only the standard axioms.
 The overall strategy agrees with {citet polyhedron.without.rupert}[]: reduce to purely
 rotational passages, use the symmetries of the Noperthedron to shrink the space of
 rotation pairs to a bounded box, cover that box by a large tree of sub-boxes, and
-exclude each sub-box by exhibiting an inner vertex whose shadow lies outside the outer
-shadow. The details differ in several ways.
+exclude each sub-box using the domain constraints or by exhibiting an inner point
+whose shadow cannot lie strictly inside the outer shadow. The details differ in several ways.
 
 ```tex
 The overall strategy agrees with~\cite{polyhedron.without.rupert}: reduce to purely
 rotational passages, use the symmetries of the Noperthedron to shrink the space of
 rotation pairs to a bounded box, cover that box by a large tree of sub-boxes, and
-exclude each sub-box by exhibiting an inner vertex whose shadow lies outside the outer
-shadow. The details differ in several ways.
+exclude each sub-box using the domain constraints or by exhibiting an inner point
+whose shadow cannot lie strictly inside the outer shadow. The details differ in several ways.
 ```
 
-- **Rational coordinates.** Rotations are parametrized by Cayley
-     coordinates (Chapter {ref "chap:cayley"}[Cayley coordinates]) instead of angles. Every rotation matrix
-     in the case analysis is a rational function of the box coordinates, so every leaf
-     check is exact polynomial arithmetic. The only irrational numbers are the fixed
-     constants $`\cos(2\pi k/15)`, $`\sin(2\pi k/15)` and the vertices
-     (Chapter {ref "chap:data"}[Irrational data]).
+- **Projective views.** A ray describes the outer view. Only the relative
+     rotation needs Cayley coordinates (Chapter {ref "chap:cayley"}[Cayley coordinates]).
+     Two fixed normals on opposite sides of the screen give a separating direction
+     that varies with the view (Chapter {ref "chap:certificates"}[Boxes and leaf certificates]).
 - **A different reduction.** The symmetry reduction
-     (Chapter {ref "chap:reduction"}[The reduction]) puts the outer view in a wedge, picks the relative
-     rotation from its orbit under the symmetries by maximizing a score, and covers the
-     result by five Cayley charts.
+     (Chapter {ref "chap:reduction"}[The reduction]) puts the outer view in a wedge.
+     A quaternion score chooses one of two charts and a representative of
+     the relative rotation in its symmetry orbit at the same time.
 - **No local theorem.** Near the configurations where the inner and outer
      shadows coincide, {citet polyhedron.without.rupert}[] uses a separate local argument.
-     Here these configurations are blown up (Section {ref "sec:blowup"}[The blow-up]): the vanishing
-     gap factors exactly, and the remaining factor is checked like any other polynomial.
-- **Polynomial bounds instead of Lipschitz bounds.** A box is excluded by
-     a lower bound of a polynomial on $`[-1,1]^5` (Chapter {ref "chap:polybounds"}[Lower bounds of polynomials]), computed
-     from its coefficients or from its Bernstein coefficients.
+     We blow up these configurations (Section {ref "sec:blowup"}[Blowing up the alignments]) and bound the
+     error in the support gap by a multiple of the radius.
+- **Bounds on boxes.** The support gap is quadratic in lifted rotation
+     coordinates. We check its bilinear form on every pair of lifted corners
+     (Chapter {ref "chap:polybounds"}[Quadratic forms on a box]).
+     The symmetry test checks the corners of each box.
+     Chapter {ref "chap:data"}[Irrational data] controls the errors in the fixed tables.
 
 ```tex
 \begin{itemize}
-\item \textbf{Rational coordinates.} Rotations are parametrized by Cayley
-  coordinates (Chapter~\ref{chap:cayley}) instead of angles. Every rotation matrix
-  in the case analysis is a rational function of the box coordinates, so every leaf
-  check is exact polynomial arithmetic. The only irrational numbers are the fixed
-  constants $\cos(2\pi k/15)$, $\sin(2\pi k/15)$ and the vertices
-  (Chapter~\ref{chap:data}).
+\item \textbf{Projective views.} A ray describes the outer view. Only the relative
+  rotation needs Cayley coordinates (Chapter~\ref{chap:cayley}).
+  Two fixed normals on opposite sides of the screen give a separating direction
+  that varies with the view (Chapter~\ref{chap:certificates}).
 \item \textbf{A different reduction.} The symmetry reduction
-  (Chapter~\ref{chap:reduction}) puts the outer view in a wedge, picks the relative
-  rotation from its orbit under the symmetries by maximizing a score, and covers the
-  result by five Cayley charts.
+  (Chapter~\ref{chap:reduction}) puts the outer view in a wedge.
+  A quaternion score chooses one of two charts and a representative of
+  the relative rotation in its symmetry orbit at the same time.
 \item \textbf{No local theorem.} Near the configurations where the inner and outer
   shadows coincide, \cite{polyhedron.without.rupert} uses a separate local argument.
-  Here these configurations are blown up (Section~\ref{sec:blowup}): the vanishing
-  gap factors exactly, and the remaining factor is checked like any other polynomial.
-\item \textbf{Polynomial bounds instead of Lipschitz bounds.} A box is excluded by
-  a lower bound of a polynomial on $[-1,1]^5$ (Chapter~\ref{chap:polybounds}), computed
-  from its coefficients or from its Bernstein coefficients.
+  We blow up these configurations (Section~\ref{sec:blowup}) and bound the
+  error in the support gap by a multiple of the radius.
+\item \textbf{Bounds on boxes.} The support gap is quadratic in lifted rotation
+  coordinates. We check its bilinear form on every pair of lifted corners
+  (Chapter~\ref{chap:polybounds}).
+  The symmetry test checks the corners of each box.
+  Chapter~\ref{chap:data} controls the errors in the fixed tables.
 \end{itemize}
 ```
 
-The case analysis is a tree with $`245{,}484` leaves. It is produced by an untrusted
-floating-point search and checked by a Lean function that the kernel evaluates
+The case analysis uses 12 trees. Lean finds the trees by floating-point search
+during elaboration and checks them by exact arithmetic in the kernel
 (Chapter {ref "chap:main"}[The case analysis and the main theorem]).
 
 ```tex
-The case analysis is a tree with $245{,}484$ leaves. It is produced by an untrusted
-floating-point search and checked by a Lean function that the kernel evaluates
+The case analysis uses 12 trees. Lean finds the trees by floating-point search
+during elaboration and checks them by exact arithmetic in the kernel
 (Chapter~\ref{chap:main}).
 ```

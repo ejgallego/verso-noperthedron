@@ -76,24 +76,24 @@ C_3\coloneqq
 \]
 ```
 
-:::lemma_ "c1_c2_c3_norms" (lean := "Noperthedron.c1_norm_one, Noperthedron.c2_norm_bound, Noperthedron.c3_norm_bound")
+:::lemma_ "lem:c1_c2_c3_norms" (lean := "Noperthedron.c1_norm_one, Noperthedron.c2_norm_bound, Noperthedron.c3_norm_bound")
 $`\| C_1 \| = 1`,
-$`{98 \over 100} < \| C_2 \| < {99 \over 100}`, and
-$`{98 \over 100} < \| C_3 \| < {99 \over 100}`.
+$`\frac{98}{100} < \| C_2 \| < \frac{99}{100}`, and
+$`\frac{98}{100} < \| C_3 \| < \frac{99}{100}`.
 :::
 
 ```tex
 \begin{lemma}
-\label{c1_c2_c3_norms}
+\label{lem:c1_c2_c3_norms}
 \lean{Noperthedron.c1_norm_one, Noperthedron.c2_norm_bound, Noperthedron.c3_norm_bound}
 \leanok
 $\| C_1 \| = 1$,
-${98 \over 100} < \| C_2 \| < {99 \over 100}$, and
-${98 \over 100} < \| C_3 \| < {99 \over 100}$.
+$\frac{98}{100} < \| C_2 \| < \frac{99}{100}$, and
+$\frac{98}{100} < \| C_3 \| < \frac{99}{100}$.
 \end{lemma}
 ```
 
-:::proof "c1_c2_c3_norms"
+:::proof "lem:c1_c2_c3_norms"
 Trivial arithmetic.
 :::
 
@@ -104,46 +104,10 @@ Trivial arithmetic.
 \end{proof}
 ```
 
-Rotations about the $`x, y, z` axes $`R_x,R_y,R_z:`  $`\mathbb{R}\to \mathbb{R}^{3\times 3}`
-are defined in the usual way:
+The rotation about the $`z` axis by the angle $`\alpha` is
 
 ```tex
-Rotations about the $x, y, z$ axes $R_x,R_y,R_z:$  $\mathbb{R}\to \mathbb{R}^{3\times 3}$
-are defined in the usual way:
-```
-
-$$`
-R_x(\alpha)\coloneqq
-        \begin{pmatrix}
-            1 & 0 & 0\\
-            0 & \cos\alpha & -\sin\alpha\\
-            0 & \sin\alpha & \cos\alpha
-        \end{pmatrix},
-        \hspace{1cm}
-        R_y(\alpha)\coloneqq
-        \begin{pmatrix}
-            \cos\alpha & 0 & -\sin\alpha\\
-            0 & 1 & 0\\
-            \sin\alpha & 0 & \cos\alpha
-        \end{pmatrix},
-`
-
-```tex
-\[
-            R_x(\alpha)\coloneqq
-        \begin{pmatrix}
-            1 & 0 & 0\\
-            0 & \cos\alpha & -\sin\alpha\\
-            0 & \sin\alpha & \cos\alpha
-        \end{pmatrix},
-        \hspace{1cm}
-        R_y(\alpha)\coloneqq
-        \begin{pmatrix}
-            \cos\alpha & 0 & -\sin\alpha\\
-            0 & 1 & 0\\
-            \sin\alpha & 0 & \cos\alpha
-        \end{pmatrix},
-    \]
+The rotation about the $z$ axis by the angle $\alpha$ is
 ```
 
 $$`
@@ -156,7 +120,7 @@ R_z(\alpha)\coloneqq
 `
 
 ```tex
-\[
+    \[
         R_z(\alpha)\coloneqq
         \begin{pmatrix}
             \cos\alpha & -\sin\alpha &0\\
@@ -212,7 +176,7 @@ The Noperthedron $\NOP$ is the convex polyhedron given by the vertex set
 \end{definition}
 ```
 
-:::lemma_ "lemma:nopert_verts_norm_le_one" (lean := "Noperthedron.exactVertex_norm_le_one")
+:::lemma_ "lemma:nopert_verts_norm_le_one" (lean := "Noperthedron.exactVertex_norm_le_one") (uses := "def:noperthedron, lem:c1_c2_c3_norms")
 The norm of any vertex in the Noperthedron is no more than 1.
 :::
 
@@ -221,6 +185,7 @@ The norm of any vertex in the Noperthedron is no more than 1.
 \label{lemma:nopert_verts_norm_le_one}
 \lean{Noperthedron.exactVertex_norm_le_one}
 \leanok
+\uses{def:noperthedron, lem:c1_c2_c3_norms}
 The norm of any vertex in the Noperthedron is no more than 1.
 \end{lemma}
 ```
@@ -249,14 +214,14 @@ A set $S \subseteq \R^3$ is {\em point-symmetric} if $x \in S$ implies $-x \in S
 \end{definition}
 ```
 
-:::lemma_ "lemma:nopert_point_symmetric" (lean := "Noperthedron.exactPoly_point_symmetric") (uses := "def:pointsymmetric, def:noperthedron")
+:::lemma_ "lemma:nopert_point_symmetric" (lean := "Noperthedron.exactHull_pointSym") (uses := "def:pointsymmetric, def:noperthedron")
 The noperthedron is point-symmetric.
 :::
 
 ```tex
 \begin{lemma}
 \label{lemma:nopert_point_symmetric}
-\lean{Noperthedron.exactPoly_point_symmetric}
+\lean{Noperthedron.exactHull_pointSym}
 \leanok
 \uses{def:pointsymmetric, def:noperthedron}
 The noperthedron is point-symmetric.
