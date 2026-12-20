@@ -2,12 +2,13 @@ import Lake
 open Lake DSL
 
 require Noperthedron from "./Noperthedron"
-require VersoBlueprint from git "https://github.com/leanprover/verso-blueprint.git" @ "v4.35.0"
-require mathlib from git "https://github.com/leanprover-community/mathlib4" @ "v4.35.0"
+require VersoBlueprint from git "https://github.com/leanprover/verso-blueprint.git" @ "bd9389c47ecdecf27d0daac4124e57e328df17f7"
+require mathlib from git "https://github.com/leanprover-community/mathlib4" @ "v4.37.1"
 
 package Contents where
   precompileModules := false
   leanOptions := #[
+    ⟨`weak.verso.blueprint.project, "Contents"⟩,
     ⟨`experimental.module, true⟩,
     ⟨`pp.unicode.fun, true⟩,
     ⟨`autoImplicit, false⟩,
