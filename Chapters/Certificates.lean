@@ -23,457 +23,457 @@ tag := "chap:certificates"
 
 # Boxes
 
-:::definition "def:box" (lean := "Cayley.K.KBox, Cayley.kpt") (uses := "def:faces")
-A *box* consists of a chart $`j \in \{0, \dots, 4\}`, a face $`f \in \{0, \dots, 5\}`
-(used only in charts 0 and 4), a scale $`K \in \N`, and integer centres $`c_i` and radii
-$`h_i \ge 0` for $`i = 0, \dots, 4`. The point of the box at normalized coordinates
-$`t \in [-1,1]^5` is $`X(t)` with $`X_i = (c_i + h_i t_i) / 2^K`.
+:::definition "def:box" (lean := "Cayley.Checker.Box, Cayley.Checker.Box.pts, Cayley.kpt, Cayley.Checker.Box.exists_kpt, Cayley.Inv") (uses := "def:faces")
+A *box* consists of a chart $`j \in \{0,1\}`, a face $`f \in \{0, \dots, 5\}`, a scale $`K \in \N`, and integer centres $`c_i` and radii
+$`h_i \ge 0` for $`i = 0, \dots, 4`, with $`|c_i| + |h_i| \le 2 \cdot 2^K`. Its *points*
+are the $`X \in \R^5` with $`|2^K X_i - c_i| \le h_i` for all $`i`. Every point is $`X(t)` for
+some normalized coordinates $`t \in [-1,1]^5`, where $`X_i(t) = (c_i + h_i t_i) / 2^K`.
 :::
 
 ```tex
 \begin{definition}
 \label{def:box}
-\lean{Cayley.K.KBox, Cayley.kpt}
+\lean{Cayley.Checker.Box, Cayley.Checker.Box.pts, Cayley.kpt, Cayley.Checker.Box.exists_kpt, Cayley.Inv}
 \leanok
 \uses{def:faces}
-A \emph{box} consists of a chart $j \in \{0, \dots, 4\}$, a face $f \in \{0, \dots, 5\}$
-(used only in charts 0 and 4), a scale $K \in \N$, and integer centres $c_i$ and radii
-$h_i \ge 0$ for $i = 0, \dots, 4$. The point of the box at normalized coordinates
-$t \in [-1,1]^5$ is $X(t)$ with $X_i = (c_i + h_i t_i) / 2^K$.
+A \emph{box} consists of a chart $j \in \{0,1\}$, a face $f \in \{0, \dots, 5\}$, a scale $K \in \N$, and integer centres $c_i$ and radii
+$h_i \ge 0$ for $i = 0, \dots, 4$, with $|c_i| + |h_i| \le 2 \cdot 2^K$. Its \emph{points}
+are the $X \in \R^5$ with $|2^K X_i - c_i| \le h_i$ for all $i$. Every point is $X(t)$ for
+some normalized coordinates $t \in [-1,1]^5$, where $X_i(t) = (c_i + h_i t_i) / 2^K$.
 \end{definition}
 ```
 
-Normalizing every box to $`[-1,1]^5` means that every polynomial below is bounded
-on the same cube.
+Only the last three coordinates enter the support polynomials.
+The view signs use the first two coordinates. The orbit test minimizes over the last
+three coordinates at each corner of the viewing rectangle.
 
 ```tex
-Normalizing every box to $[-1,1]^5$ means that every polynomial below is bounded
-on the same cube.
+Only the last three coordinates enter the support polynomials.
+The view signs use the first two coordinates. The orbit test minimizes over the last
+three coordinates at each corner of the viewing rectangle.
 ```
 
-:::definition "def:bad" (lean := "Cayley.Bad, Cayley.PtOK") (uses := "def:box, def:reduced")
-A point $`X` of a box is *bad* if, with $`r` the Cayley vector of $`X`
-({bpref "def:faces"}[]), the tuple $`(X_0, X_1, j, r)` is reduced and
-
-$$`
-\bigl(s(X_0, X_1),\ s(X_0, X_1)\, Q_j(r)\bigr)
-`
-
-is a Rupert pair. A box is
-*covered* if none of its points with $`X_0^2 + X_1^2 \le 1` and $`|r_i| \le 2` is bad.
+:::definition "def:bad" (lean := "Cayley.Projective.PointOK, Cayley.Projective.Excluded") (uses := "def:box, def:reduced")
+A point is *admissible* if it satisfies the coordinate bounds for its
+chart and face and gives a reduced tuple. A box is *covered* if every
+admissible point admits the two normals defined below.
 :::
 
 ```tex
 \begin{definition}
 \label{def:bad}
-\lean{Cayley.Bad, Cayley.PtOK}
+\lean{Cayley.Projective.PointOK, Cayley.Projective.Excluded}
 \leanok
 \uses{def:box, def:reduced}
-A point $X$ of a box is \emph{bad} if, with $r$ the Cayley vector of $X$
-(Definition~\ref{def:faces}), the tuple $(X_0, X_1, j, r)$ is reduced and
-$\bigl(s(X_0, X_1),\ s(X_0, X_1)\, Q_j(r)\bigr)$ is a Rupert pair. A box is
-\emph{covered} if none of its points with $X_0^2 + X_1^2 \le 1$ and $|r_i| \le 2$ is bad.
+A point is \emph{admissible} if it satisfies the coordinate bounds for its
+chart and face and gives a reduced tuple. A box is \emph{covered} if every
+admissible point admits the two normals defined below.
 \end{definition}
 ```
 
-The certificate is a binary tree for each root box. Each internal node halves the box
-along one coordinate; each leaf is either a *gap leaf*, which shows that no
-point of the box gives a Rupert pair, or a *domain leaf*, which shows that no point
-of the box is reduced.
+# Two separating normals
 
-```tex
-The certificate is a binary tree for each root box. Each internal node halves the box
-along one coordinate; each leaf is either a \emph{gap leaf}, which shows that no
-point of the box gives a Rupert pair, or a \emph{domain leaf}, which shows that no point
-of the box is reduced.
-```
-
-# The gap polynomial
-
-Fix a box in chart $`j`, an inner vertex $`S`, an outer vertex $`T` and a direction
-$`w \in \Z^2 \setminus \{0\}`. The separation criterion
-({bpref "thm:separation"}[]) asks for
-
-```tex
-Fix a box in chart $j$, an inner vertex $S$, an outer vertex $T$ and a direction
-$w \in \Z^2 \setminus \{0\}$. The separation criterion
-(Theorem~\ref{thm:separation}) asks for
-```
+:::definition "def:blocked" (lean := "Cayley.Projective.Blocked") (uses := "def:view, def:noperthedron")
+For a viewing ray $`n=n(u,v)` and relative rotation $`Q`, a witness consists
+of a single point $`S\in\PPP` and two vectors $`a,b\in\R^3` such that
 
 $$`
-\mathrm{gap}_T(X) = \langle w, s\, Q_j(r)\, S \rangle - \langle w, s\, T \rangle \ge 0,
-  \qquad s = s(X_0, X_1).
+ n\cdot a>0>n\cdot b,\qquad
+ w\cdot QS>0,\qquad w\cdot QS\ge w\cdot T
 `
 
+for both $`w\in\{a,b\}` and every vertex $`T` of $`\PPP`.
+:::
+
 ```tex
+\begin{definition}
+\label{def:blocked}
+\lean{Cayley.Projective.Blocked}
+\leanok
+\uses{def:view, def:noperthedron}
+For a viewing ray $n=n(u,v)$ and relative rotation $Q$, a witness consists
+of a single point $S\in\PPP$ and two vectors $a,b\in\R^3$ such that
 \[
-  \mathrm{gap}_T(X) = \langle w, s\, Q_j(r)\, S \rangle - \langle w, s\, T \rangle \ge 0,
-  \qquad s = s(X_0, X_1).
+ n\cdot a>0>n\cdot b,\qquad
+ w\cdot QS>0,\qquad w\cdot QS\ge w\cdot T
 \]
+for both $w\in\{a,b\}$ and every vertex $T$ of $\PPP$.
+\end{definition}
 ```
 
-Multiplying by the positive denominators $`D_o = 1 + u^2 + v^2` and $`D_r = D(r)` and by an
-integer $`\kappa_j \ge 1` that makes $`M_j = \kappa_j B_j` an integer matrix
-($`\kappa_j = 1` for $`j \le 3`, and $`\kappa_4 = x^2 + y^2` in the notation of
-{bpref "def:tau"}[], after scaling $`C_3` to integers) clears every denominator.
-
-```tex
-Multiplying by the positive denominators $D_o = 1 + u^2 + v^2$ and $D_r = D(r)$ and by an
-integer $\kappa_j \ge 1$ that makes $M_j = \kappa_j B_j$ an integer matrix
-($\kappa_j = 1$ for $j \le 3$, and $\kappa_4 = x^2 + y^2$ in the notation of
-Definition~\ref{def:tau}, after scaling $C_3$ to integers) clears every denominator.
-```
-
-:::lemma_ "lem:gap_poly" (lean := "Cayley.gap_identity, Cayley.Pack.Fp_real, Cayley.Pack.Fp_split") (uses := "def:box, def:cayley, def:outer_rot, def:charts, thm:separation")
-*Gap polynomial.* $$`
-D_o\,\kappa_j\,D_r\,\mathrm{gap}_T
-  = \bigl\langle w,\ N_o\, M_j\, N(r)\, S \bigr\rangle - \kappa_j D_r \bigl\langle w,\ N_o\, T \bigr\rangle,
-`
-
-where $`N_o` is the numerator of $`s(u, v)`. As a function of the normalized coordinates
-$`t`, this is (up to a fixed power of two) a polynomial with integer coefficients of
-degree at most $`2` in each variable. Writing $`\alpha_k = w_0 (N_o)_{0k} + w_1 (N_o)_{1k}`,
-it equals $`A - \sum_k T_k E_k` with $`A = \sum_k \alpha_k (M_j N(r) S)_k` and
-$`E_k = \alpha_k \kappa_j D_r`, which do not depend on $`T`.
+:::theorem "thm:two_normals" (lean := "Cayley.Projective.screen_score, Cayley.Projective.two_normals") (uses := "def:blocked, thm:separation")
+If a witness exists and $`R^T e_z` is a positive multiple of $`n`, then
+$`(R,RQ)` is not a Rupert pair.
 :::
 
 ```tex
-\begin{lemma}[Gap polynomial]
-\label{lem:gap_poly}
-\lean{Cayley.gap_identity, Cayley.Pack.Fp_real, Cayley.Pack.Fp_split}
+\begin{theorem}
+\label{thm:two_normals}
+\lean{Cayley.Projective.screen_score, Cayley.Projective.two_normals}
 \leanok
-\uses{def:box, def:cayley, def:outer_rot, def:charts, thm:separation}
-\[
-  D_o\,\kappa_j\,D_r\,\mathrm{gap}_T
-  = \bigl\langle w,\ N_o\, M_j\, N(r)\, S \bigr\rangle - \kappa_j D_r \bigl\langle w,\ N_o\, T \bigr\rangle,
-\]
-where $N_o$ is the numerator of $s(u, v)$. As a function of the normalized coordinates
-$t$, this is (up to a fixed power of two) a polynomial with integer coefficients of
-degree at most $2$ in each variable. Writing $\alpha_k = w_0 (N_o)_{0k} + w_1 (N_o)_{1k}$,
-it equals $A - \sum_k T_k E_k$ with $A = \sum_k \alpha_k (M_j N(r) S)_k$ and
-$E_k = \alpha_k \kappa_j D_r$, which do not depend on $T$.
-\end{lemma}
-```
-
-:::proof "lem:gap_poly"
-$`D_o\, s = N_o` and $`D_r \mathrm{Cay}(r) = N(r)`; the entries of $`N_o` have degree at most
-$`2` in each of $`u, v`, and the entries of $`N(r)` and $`D_r` have degree at most $`2` in each
-of $`r_0, r_1, r_2` (or of $`s_0, s_1, \rho` in the blown-up charts, where
-$`r = \rho\, c_f(s_0, s_1)`). The product is bilinear in these two groups of variables.
-:::
-
-```tex
-\begin{proof}
-\leanok
-$D_o\, s = N_o$ and $D_r \mathrm{Cay}(r) = N(r)$; the entries of $N_o$ have degree at most
-$2$ in each of $u, v$, and the entries of $N(r)$ and $D_r$ have degree at most $2$ in each
-of $r_0, r_1, r_2$ (or of $s_0, s_1, \rho$ in the blown-up charts, where
-$r = \rho\, c_f(s_0, s_1)$). The product is bilinear in these two groups of variables.
-\end{proof}
-```
-
-The checker uses dyadic approximations $`\hat S`, $`\hat T` of the vertices with error
-at most $`2^{-60}` per coordinate ({bpref "lem:vertex_approx"}[]). The error is absorbed
-by an explicit allowance $`\mathrm{err} = 128\, \kappa_j\, 2^{-60} (|w_0| + |w_1|)`; this
-uses $`u^2 + v^2 \le 1`, $`|r_i| \le 2` and the fact that orthogonal matrices do not enlarge
-vectors.
-
-```tex
-The checker uses dyadic approximations $\hat S$, $\hat T$ of the vertices with error
-at most $2^{-60}$ per coordinate (Lemma~\ref{lem:vertex_approx}). The error is absorbed
-by an explicit allowance $\mathrm{err} = 128\, \kappa_j\, 2^{-60} (|w_0| + |w_1|)$; this
-uses $u^2 + v^2 \le 1$, $|r_i| \le 2$ and the fact that orthogonal matrices do not enlarge
-vectors.
-```
-
-# The blow-up
-%%%
-tag := "sec:blowup"
-%%%
-
-In charts 0 and 4 each inner vertex $`S` has a *paired* outer vertex
-$`\sigma(S)`: $`\sigma(S) = S` in chart 0, and in chart 4 $`\sigma(S) = \tau S` for the 30
-copies of $`C_3` ({bpref "lem:tau_pair"}[]). At $`r = 0` the pair has
-$`Q_j(0) S = B_j S = \sigma(S)`, so $`\mathrm{gap}_{\sigma(S)}` vanishes identically on
-$`\rho = 0`, and no box touching $`\rho = 0` can have a positive lower bound for it.
-
-```tex
-In charts 0 and 4 each inner vertex $S$ has a \emph{paired} outer vertex
-$\sigma(S)$: $\sigma(S) = S$ in chart 0, and in chart 4 $\sigma(S) = \tau S$ for the 30
-copies of $C_3$ (Lemma~\ref{lem:tau_pair}). At $r = 0$ the pair has
-$Q_j(0) S = B_j S = \sigma(S)$, so $\mathrm{gap}_{\sigma(S)}$ vanishes identically on
-$\rho = 0$, and no box touching $\rho = 0$ can have a positive lower bound for it.
-```
-
-:::lemma_ "lem:blowup_identity" (lean := "Cayley.num_sub_denom, Cayley.Pack.Lp_real") (uses := "lem:cayley_rodrigues, lem:gap_poly, lem:tau_pair")
-*Blow-up identity.* In charts 0 and 4, with $`r = \rho\, c`,
-
-$$`
-D_o\, \kappa_j\, D_r\, \mathrm{gap}_{\sigma(S)}
-  = 2 \rho\, \bigl\langle w,\ N_o\, M_j \bigl(c \times S + \rho\, c \times (c \times S)\bigr) \bigr\rangle
-  = 2\rho\, L(X).
-`
-:::
-
-```tex
-\begin{lemma}[Blow-up identity]
-\label{lem:blowup_identity}
-\lean{Cayley.num_sub_denom, Cayley.Pack.Lp_real}
-\leanok
-\uses{lem:cayley_rodrigues, lem:gap_poly, lem:tau_pair}
-In charts 0 and 4, with $r = \rho\, c$,
-\[
-  D_o\, \kappa_j\, D_r\, \mathrm{gap}_{\sigma(S)}
-  = 2 \rho\, \bigl\langle w,\ N_o\, M_j \bigl(c \times S + \rho\, c \times (c \times S)\bigr) \bigr\rangle
-  = 2\rho\, L(X).
-\]
-\end{lemma}
-```
-
-:::proof "lem:blowup_identity"
-$`Q_j(r) S - \sigma(S) = B_j(\mathrm{Cay}(r) S - S)` in both charts (for chart 4,
-$`\sigma(S) = \tau S = B_4 S`). Apply {bpref "lem:cayley_rodrigues"}[] and
-$`r = \rho c`.
-:::
-
-```tex
-\begin{proof}
-\leanok
-$Q_j(r) S - \sigma(S) = B_j(\mathrm{Cay}(r) S - S)$ in both charts (for chart 4,
-$\sigma(S) = \tau S = B_4 S$). Apply Lemma~\ref{lem:cayley_rodrigues} and
-$r = \rho c$.
-\end{proof}
-```
-
-The bracket $`L` is again a polynomial of degree at most $`2` in each variable. It does
-not vanish at $`\rho = 0`, so it can be bounded below on boxes that touch $`\rho = 0`.
-Since $`\rho \ge 0`, $`L \ge 0` implies $`\mathrm{gap}_{\sigma(S)} \ge 0`.
-
-```tex
-The bracket $L$ is again a polynomial of degree at most $2$ in each variable. It does
-not vanish at $\rho = 0$, so it can be bounded below on boxes that touch $\rho = 0$.
-Since $\rho \ge 0$, $L \ge 0$ implies $\mathrm{gap}_{\sigma(S)} \ge 0$.
-```
-
-:::theorem "thm:gap_core" (lean := "Cayley.gap_core") (uses := "thm:separation, lem:gap_poly, lem:blowup_identity, lem:vertex_approx")
-*Gap core.* Let $`X` be a point of a box in chart $`j` with $`u^2 + v^2 \le 1` and $`|r_i| \le 2`, let $`S`
-be an inner vertex and $`w \ne 0`. Suppose that for every outer vertex $`T`, either
-
-$$`
-\mathrm{err} \le D_o\, \kappa_j\, D_r \bigl(\langle w, s Q_j(r) \hat S\rangle - \langle w, s \hat T\rangle\bigr),
-`
-
-or $`j \in \{0, 4\}`, $`T = \sigma(S)` and $`\mathrm{err} \le 2 \hat L(X)`, where $`\hat L` is $`L`
-computed with $`\hat S`. Then $`\bigl(s, s\, Q_j(r)\bigr)` is not a Rupert pair.
-:::
-
-```tex
-\begin{theorem}[Gap core]
-\label{thm:gap_core}
-\lean{Cayley.gap_core}
-\leanok
-\uses{thm:separation, lem:gap_poly, lem:blowup_identity, lem:vertex_approx}
-Let $X$ be a point of a box in chart $j$ with $u^2 + v^2 \le 1$ and $|r_i| \le 2$, let $S$
-be an inner vertex and $w \ne 0$. Suppose that for every outer vertex $T$, either
-\[
-  \mathrm{err} \le D_o\, \kappa_j\, D_r \bigl(\langle w, s Q_j(r) \hat S\rangle - \langle w, s \hat T\rangle\bigr),
-\]
-or $j \in \{0, 4\}$, $T = \sigma(S)$ and $\mathrm{err} \le 2 \hat L(X)$, where $\hat L$ is $L$
-computed with $\hat S$. Then $\bigl(s, s\, Q_j(r)\bigr)$ is not a Rupert pair.
+\uses{def:blocked, thm:separation}
+If a witness exists and $R^T e_z$ is a positive multiple of $n$, then
+$(R,RQ)$ is not a Rupert pair.
 \end{theorem}
 ```
 
-:::proof "thm:gap_core"
-In both cases the true gap $`\mathrm{gap}_T(X)` is nonnegative once the approximation
-error is accounted for, so the separation criterion ({bpref "thm:separation"}[])
-applies with the inner vertex $`S` and direction $`w`.
+:::proof "thm:two_normals"
+Form the vector
+
+$$`
+ w_* = -(n\cdot b)a+(n\cdot a)b.
+`
+
+Both coefficients are positive, so $`w_*` inherits the two support
+inequalities. In particular $`w_*\cdot QS>0`, hence $`w_*\ne0`.
+The two terms cancel in $`n\cdot w_*`. Thus $`Rw_*` has last coordinate zero.
+Its first two coordinates give a nonzero screen direction whose score on
+$`Rx` is $`w_*\cdot x` by orthogonality. Apply {bpref "thm:separation"}[].
 :::
 
 ```tex
 \begin{proof}
 \leanok
-In both cases the true gap $\mathrm{gap}_T(X)$ is nonnegative once the approximation
-error is accounted for, so the separation criterion (Theorem~\ref{thm:separation})
-applies with the inner vertex $S$ and direction $w$.
+Form the vector
+\[
+ w_* = -(n\cdot b)a+(n\cdot a)b.
+\]
+Both coefficients are positive, so $w_*$ inherits the two support
+inequalities. In particular $w_*\cdot QS>0$, hence $w_*\ne0$.
+The two terms cancel in $n\cdot w_*$. Thus $Rw_*$ has last coordinate zero.
+Its first two coordinates give a nonzero screen direction whose score on
+$Rx$ is $w_*\cdot x$ by orthogonality. Apply Theorem~\ref{thm:separation}.
 \end{proof}
 ```
 
-# Gap leaves
+The checker keeps $`S,a,b` fixed on a box. The screen direction $`w_*`
+may change with the view. Only the sign checks involve the view coordinates,
+and only the support checks involve the relative rotation.
 
-:::definition "def:gap_leaf" (lean := "Cayley.K.pGapOK, Cayley.K.vtestG, Cayley.K.fullOK, Cayley.K.pairOK") (uses := "lem:gap_poly, lem:blowup_identity")
-A gap leaf names an inner vertex $`S` and a direction $`(w_0, w_1) \ne 0`. It passes if the
-coefficients of the polynomials involved are small enough for the packed arithmetic of
-Chapter {ref "chap:polybounds"}[Lower bounds of polynomials], and for every one of the 90 outer vertices $`T` one of the
-following succeeds:
+```tex
+The checker keeps $S,a,b$ fixed on a box. The screen direction $w_*$
+may change with the view. Only the sign checks involve the view coordinates,
+and only the support checks involve the relative rotation.
+```
 
-1. the *quick test*: a lower bound of $`A - \sum_k T_k E_k` built from the constant
-     terms and coefficient sums of $`A` and the $`E_k`, evaluated for all 90 vertices at once;
-1. the *full test*: the coefficient lower bound or the Bernstein lower bound of
-     the polynomial $`A - \sum_k \hat T_k E_k` is at least $`\mathrm{err}`;
-1. for the paired vertex $`T = \sigma(S)` in charts 0 and 4: the coefficient or
-     Bernstein lower bound of $`2L` is at least $`\mathrm{err}` (or $`\rho > 0` on the whole box
-     and the full test succeeds).
+# Witness leaves
+
+:::definition "def:gap_leaf" (lean := "Cayley.Checker.Normal, Cayley.Checker.gap, Cayley.Checker.checkNormal, Cayley.Checker.point, Cayley.Checker.blendS") (uses := "def:box, def:blocked")
+A witness leaf specifies two vertex indices $`i,j`, an integer $`0\le k\le8`,
+and two integer normals. The inner point is
+$`S=((8-k)V_i+kV_j)/8`. In particular $`k=0` selects a vertex.
+Each normal names a maximizing outer vertex for the tabulated scores.
+The checker verifies the view signs and the support comparisons below.
 :::
 
 ```tex
 \begin{definition}
 \label{def:gap_leaf}
-\lean{Cayley.K.pGapOK, Cayley.K.vtestG, Cayley.K.fullOK, Cayley.K.pairOK}
+\lean{Cayley.Checker.Normal, Cayley.Checker.gap, Cayley.Checker.checkNormal, Cayley.Checker.point, Cayley.Checker.blendS}
 \leanok
-\uses{lem:gap_poly, lem:blowup_identity}
-A gap leaf names an inner vertex $S$ and a direction $(w_0, w_1) \ne 0$. It passes if the
-coefficients of the polynomials involved are small enough for the packed arithmetic of
-Chapter~\ref{chap:polybounds}, and for every one of the 90 outer vertices $T$ one of the
-following succeeds:
-\begin{enumerate}
-\item the \emph{quick test}: a lower bound of $A - \sum_k T_k E_k$ built from the constant
-  terms and coefficient sums of $A$ and the $E_k$, evaluated for all 90 vertices at once;
-\item the \emph{full test}: the coefficient lower bound or the Bernstein lower bound of
-  the polynomial $A - \sum_k \hat T_k E_k$ is at least $\mathrm{err}$;
-\item for the paired vertex $T = \sigma(S)$ in charts 0 and 4: the coefficient or
-  Bernstein lower bound of $2L$ is at least $\mathrm{err}$ (or $\rho > 0$ on the whole box
-  and the full test succeeds).
-\end{enumerate}
+\uses{def:box, def:blocked}
+A witness leaf specifies two vertex indices $i,j$, an integer $0\le k\le8$,
+and two integer normals. The inner point is
+$S=((8-k)V_i+kV_j)/8$. In particular $k=0$ selects a vertex.
+Each normal names a maximizing outer vertex for the tabulated scores.
+The checker verifies the view signs and the support comparisons below.
 \end{definition}
 ```
 
-:::theorem "thm:gap_leaf_sound" (lean := "Cayley.Pack.pGapOK_sound") (uses := "def:gap_leaf, thm:gap_core, thm:coef_bound, thm:bern_bound")
-If a gap leaf passes on a box, then no point of the box with $`u^2 + v^2 \le 1` and
-$`|r_i| \le 2` gives a Rupert pair $`(s, s\, Q_j(r))`.
+:::lemma_ "lem:view_signs" (lean := "Cayley.Checker.viewOK, Cayley.Projective.viewOK_sound") (uses := "def:gap_leaf")
+*View signs.* The view test for $`w=a` or $`w=-b` implies $`n(u,v)\cdot w>0`
+throughout the admissible part of the box.
+:::
+
+```tex
+\begin{lemma}[View signs]
+\label{lem:view_signs}
+\lean{Cayley.Checker.viewOK, Cayley.Projective.viewOK_sound}
+\leanok
+\uses{def:gap_leaf}
+The view test for $w=a$ or $w=-b$ implies $n(u,v)\cdot w>0$
+throughout the admissible part of the box.
+\end{lemma}
+```
+
+:::proof "lem:view_signs"
+The score is $`w_z+u(w_x-w_z+57v w_y/128)`. Since $`u\ge0`, choose
+the lower endpoint of $`v` if $`w_y\ge0`, and the upper endpoint otherwise.
+The remaining expression is affine in $`u`. Its minimum is the value
+at the centre minus the absolute slope times the radius.
+:::
+
+```tex
+\begin{proof}
+\leanok
+The score is $w_z+u(w_x-w_z+57v w_y/128)$. Since $u\ge0$, choose
+the lower endpoint of $v$ if $w_y\ge0$, and the upper endpoint otherwise.
+The remaining expression is affine in $u$. Its minimum is the value
+at the centre minus the absolute slope times the radius.
+\end{proof}
+```
+
+:::lemma_ "lem:scores" (lean := "Cayley.Checker.supports, Cayley.quick_bit, Cayley.Projective.scores, Cayley.blendS_err, Cayley.Projective.point_err") (uses := "def:gap_leaf, lem:vertex_approx")
+*Tabulated scores.* Let $`\epsilon=2^{-60}` and $`E=\epsilon\|w\|_1`. With the tabulated
+coordinates rescaled to real units, the named top score $`q` exceeds $`E`.
+Every true outer score is at most $`q+E`. At paired contact the named
+vertex itself maximizes the true score. The coordinate error of the
+tabulated inner point $`\hat S` is at most $`\epsilon`.
+:::
+
+```tex
+\begin{lemma}[Tabulated scores]
+\label{lem:scores}
+\lean{Cayley.Checker.supports, Cayley.quick_bit, Cayley.Projective.scores, Cayley.blendS_err, Cayley.Projective.point_err}
+\leanok
+\uses{def:gap_leaf, lem:vertex_approx}
+Let $\epsilon=2^{-60}$ and $E=\epsilon\|w\|_1$. With the tabulated
+coordinates rescaled to real units, the named top score $q$ exceeds $E$.
+Every true outer score is at most $q+E$. At paired contact the named
+vertex itself maximizes the true score. The coordinate error of the
+tabulated inner point $\hat S$ is at most $\epsilon$.
+\end{lemma}
+```
+
+:::proof "lem:scores"
+Pack each coordinate of the 90 tabulated vertices with weights
+$`T^i` for $`T=2^{128}`. By linearity, one dot product gives the packed
+scores. Subtract these from the packed threshold, which is $`q` in
+each slot, or $`q-2E` at contact with the paired vertex exempted.
+In integer units the checker bounds each difference in absolute value
+by a number strictly below $`T/2`. Adding $`T/2` per slot makes the
+high bit a sign test, as in {bpref "lem:polar_packed"}[].
+Each score changes by at most $`E` under the coordinate errors.
+The vertex numerators are multiples of eight, so the blend is exact
+on the stored grid. Its error is a convex combination of endpoint errors.
+:::
+
+```tex
+\begin{proof}
+\leanok
+Pack each coordinate of the 90 tabulated vertices with weights
+$T^i$ for $T=2^{128}$. By linearity, one dot product gives the packed
+scores. Subtract these from the packed threshold, which is $q$ in
+each slot, or $q-2E$ at contact with the paired vertex exempted.
+In integer units the checker bounds each difference in absolute value
+by a number strictly below $T/2$. Adding $T/2$ per slot makes the
+high bit a sign test, as in Lemma~\ref{lem:polar_packed}.
+Each score changes by at most $E$ under the coordinate errors.
+The vertex numerators are multiples of eight, so the blend is exact
+on the stored grid. Its error is a convex combination of endpoint errors.
+\end{proof}
+```
+
+:::lemma_ "lem:ordinary" (lean := "Cayley.Projective.ordinary") (uses := "lem:scores, thm:polar_bound, def:charts")
+*Support comparison.* Away from the paired case the normal test implies $`w\cdot QS\ge q+E`.
+:::
+
+```tex
+\begin{lemma}[Support comparison]
+\label{lem:ordinary}
+\lean{Cayley.Projective.ordinary}
+\leanok
+\uses{lem:scores, thm:polar_bound, def:charts}
+Away from the paired case the normal test implies $w\cdot QS\ge q+E$.
+\end{lemma}
+```
+
+:::proof "lem:ordinary"
+The quadratic comparison, after removing positive integer scales, gives
+
+$$`
+ D(r)(w\cdot Q\hat S-q)\ge128E,\qquad D(r)=1+\|r\|^2.
+`
+
+The denominator clears the Cayley rotation. Orthogonality bounds the
+error in each rotated coordinate by $`2\epsilon`, so the inner score
+changes by at most $`2E`. Since $`1\le D(r)\le13`, the margin covers
+this error and the outer error $`E`.
+:::
+
+```tex
+\begin{proof}
+\leanok
+The quadratic comparison, after removing positive integer scales, gives
+\[
+ D(r)(w\cdot Q\hat S-q)\ge128E,\qquad D(r)=1+\|r\|^2.
+\]
+The denominator clears the Cayley rotation. Orthogonality bounds the
+error in each rotated coordinate by $2\epsilon$, so the inner score
+changes by at most $2E$. Since $1\le D(r)\le13$, the margin covers
+this error and the outer error $E$.
+\end{proof}
+```
+
+:::lemma_ "lem:paired" (lean := "Cayley.Checker.contact, Cayley.cayV_displacement, Cayley.dividedDisplacement_bound, Cayley.Projective.paired") (uses := "lem:scores, lem:tau_pair, lem:cayley_rodrigues, def:faces, thm:polar_bound")
+*Paired contact.* In a box meeting $`\rho=0`, suppose $`S` is a vertex and $`B_jS` is its
+known paired outer vertex. The contact test implies
+$`w\cdot QS\ge w\cdot B_j S`.
+:::
+
+```tex
+\begin{lemma}[Paired contact]
+\label{lem:paired}
+\lean{Cayley.Checker.contact, Cayley.cayV_displacement, Cayley.dividedDisplacement_bound, Cayley.Projective.paired}
+\leanok
+\uses{lem:scores, lem:tau_pair, lem:cayley_rodrigues, def:faces, thm:polar_bound}
+In a box meeting $\rho=0$, suppose $S$ is a vertex and $B_jS$ is its
+known paired outer vertex. The contact test implies
+$w\cdot QS\ge w\cdot B_j S$.
+\end{lemma}
+```
+
+:::proof "lem:paired"
+With $`r=\rho c` the exact displacement factors as
+
+$$`
+ D(r)(QS-B_jS)=2\rho B_j L(S),\qquad
+ L(S)=c\times S+\rho c\times(c\times S).
+`
+
+The test gives
+
+$$`
+ D(r)w\cdot(Q\hat S-B_j\hat S)\ge 2\rho\cdot128E.
+`
+
+For $`\|c\|_\infty\le1` and $`0\le\rho\le2`, the coordinate error in $`L`
+is at most $`10\epsilon`. Applying $`B_j` gives at most $`20\epsilon`.
+The left side therefore changes by at most $`2\rho\cdot20E` when
+$`\hat S` is replaced by $`S`. Since $`D(r)>0`, the claimed comparison
+follows even at zero radius.
+:::
+
+```tex
+\begin{proof}
+\leanok
+With $r=\rho c$ the exact displacement factors as
+\[
+ D(r)(QS-B_jS)=2\rho B_j L(S),\qquad
+ L(S)=c\times S+\rho c\times(c\times S).
+\]
+The test gives
+\[
+ D(r)w\cdot(Q\hat S-B_j\hat S)\ge 2\rho\cdot128E.
+\]
+For $\|c\|_\infty\le1$ and $0\le\rho\le2$, the coordinate error in $L$
+is at most $10\epsilon$. Applying $B_j$ gives at most $20\epsilon$.
+The left side therefore changes by at most $2\rho\cdot20E$ when
+$\hat S$ is replaced by $S$. Since $D(r)>0$, the claimed comparison
+follows even at zero radius.
+\end{proof}
+```
+
+:::theorem "thm:gap_leaf_sound" (lean := "Cayley.Projective.innerPt_mem, Cayley.Projective.support_sound, Cayley.Projective.gap_of_support") (uses := "def:bad, lem:view_signs, lem:ordinary, lem:paired, lem:scores")
+A passing witness leaf covers its box.
 :::
 
 ```tex
 \begin{theorem}
 \label{thm:gap_leaf_sound}
-\lean{Cayley.Pack.pGapOK_sound}
+\lean{Cayley.Projective.innerPt_mem, Cayley.Projective.support_sound, Cayley.Projective.gap_of_support}
 \leanok
-\uses{def:gap_leaf, thm:gap_core, thm:coef_bound, thm:bern_bound}
-If a gap leaf passes on a box, then no point of the box with $u^2 + v^2 \le 1$ and
-$|r_i| \le 2$ gives a Rupert pair $(s, s\, Q_j(r))$.
+\uses{def:bad, lem:view_signs, lem:ordinary, lem:paired, lem:scores}
+A passing witness leaf covers its box.
 \end{theorem}
 ```
 
-:::proof "thm:gap_leaf_sound" (uses := "lem:quick_test")
-Each test that succeeds gives the corresponding hypothesis of
-{bpref "thm:gap_core"}[] at every point of the box: the quick test by
-{bpref "lem:quick_test"}[], the others by {bpref "thm:coef_bound"}[]
-and {bpref "thm:bern_bound"}[].
+:::proof "thm:gap_leaf_sound"
+Convexity gives $`S\in\PPP`. For each normal use the ordinary comparison
+or the paired comparison against the true maximizing vertex. In both
+cases $`w\cdot QS` dominates every outer score and is positive since
+$`q-E>0`. The view signs complete the witness.
 :::
 
 ```tex
 \begin{proof}
 \leanok
-\uses{lem:quick_test}
-Each test that succeeds gives the corresponding hypothesis of
-Theorem~\ref{thm:gap_core} at every point of the box: the quick test by
-Lemma~\ref{lem:quick_test}, the others by Theorems~\ref{thm:coef_bound}
-and~\ref{thm:bern_bound}.
-\end{proof}
-```
-
-:::lemma_ "lem:quick_test" (lean := "Cayley.Pack.quick_real, Cayley.Pack.quick_G1") (uses := "lem:gap_poly, thm:coef_bound")
-*Quick test.* Suppose $`A \ge c_0 - \mathrm{sl}` and $`|E_k - e_k| \le a_k` on the box, where $`c_0`, $`e_k`
-are constant terms and $`\mathrm{sl}`, $`a_k` are coefficient sums. If
-
-$$`
-c_0 - \mathrm{sl} - \mathrm{err} - \sum_k T_k e_k - \sum_k |T_k|\, a_k \ge 0,
-`
-
-then $`\mathrm{err} \le A - \sum_k T_k E_k` on the box.
-:::
-
-```tex
-\begin{lemma}[Quick test]
-\label{lem:quick_test}
-\lean{Cayley.Pack.quick_real, Cayley.Pack.quick_G1}
-\leanok
-\uses{lem:gap_poly, thm:coef_bound}
-Suppose $A \ge c_0 - \mathrm{sl}$ and $|E_k - e_k| \le a_k$ on the box, where $c_0$, $e_k$
-are constant terms and $\mathrm{sl}$, $a_k$ are coefficient sums. If
-\[
-  c_0 - \mathrm{sl} - \mathrm{err} - \sum_k T_k e_k - \sum_k |T_k|\, a_k \ge 0,
-\]
-then $\mathrm{err} \le A - \sum_k T_k E_k$ on the box.
-\end{lemma}
-```
-
-:::proof "lem:quick_test"
-Linear arithmetic.
-:::
-
-```tex
-\begin{proof}
-\leanok
-Linear arithmetic.
+Convexity gives $S\in\PPP$. For each normal use the ordinary comparison
+or the paired comparison against the true maximizing vertex. In both
+cases $w\cdot QS$ dominates every outer score and is positive since
+$q-E>0$. The view signs complete the witness.
 \end{proof}
 ```
 
 # Domain leaves
 
-:::definition "def:dom_leaf" (lean := "Cayley.K.pDomOK") (uses := "def:reduced, def:box")
-A domain leaf names one condition of {bpref "def:reduced"}[] that fails on the whole
-box:
+:::definition "def:dom_leaf" (lean := "Cayley.Checker.domain, Cayley.Checker.frame, Cayley.Checker.poseMin, Cayley.Projective.Beats") (uses := "def:reduced, def:box, def:charts")
+A domain leaf fixes a competing base $`a`, a phase index $`k`, a half-turn
+bit $`e` and a sign $`\sigma\in\{-1,1\}`. At each of the four corners of the
+viewing rectangle it tests whether every rotation in the box satisfies
 
-1. (disk) $`u^2 + v^2 > 1`, tested at the lower corner of the box;
-1. (wedge) $`v > \frac{57}{128} u`, tested at the corners of the box;
-1. (chart $`k`) $`\tr(B_j^T Q_j(r)) < \tr(B_k^T Q_j(r))`, a polynomial inequality after
-     clearing $`D_r`;
-1. (orbit $`e, g, a`) $`F(Q_j(r)) < F(H^e Q_j(r) g_g)`, established through the term
-     $`\tr(B_a^T H^e Q_j(r) g_g) - [a = 4]\,\frac18` with $`a \in \{0, 4\}`, again a polynomial
-     inequality after clearing denominators, with the tabulated $`\hat g_g` in place of $`g_g`
-     and an explicit error allowance.
+$$`
+ \sigma\langle N_e q_j(r)\widehat G_k,A_a\rangle
+ > \|N_e\|\,(\|A_j\|^2+2^{-60})
+`
+
+in the unscaled units of {bpref "def:orbit_score"}[].
 :::
 
 ```tex
 \begin{definition}
 \label{def:dom_leaf}
-\lean{Cayley.K.pDomOK}
+\lean{Cayley.Checker.domain, Cayley.Checker.frame, Cayley.Checker.poseMin, Cayley.Projective.Beats}
 \leanok
-\uses{def:reduced, def:box}
-A domain leaf names one condition of Definition~\ref{def:reduced} that fails on the whole
-box:
-\begin{enumerate}
-\item (disk) $u^2 + v^2 > 1$, tested at the lower corner of the box;
-\item (wedge) $v > \frac{57}{128} u$, tested at the corners of the box;
-\item (chart $k$) $\tr(B_j^T Q_j(r)) < \tr(B_k^T Q_j(r))$, a polynomial inequality after
-  clearing $D_r$;
-\item (orbit $e, g, a$) $F(Q_j(r)) < F(H^e Q_j(r) g_g)$, established through the term
-  $\tr(B_a^T H^e Q_j(r) g_g) - [a = 4]\,\frac18$ with $a \in \{0, 4\}$, again a polynomial
-  inequality after clearing denominators, with the tabulated $\hat g_g$ in place of $g_g$
-  and an explicit error allowance.
-\end{enumerate}
+\uses{def:reduced, def:box, def:charts}
+A domain leaf fixes a competing base $a$, a phase index $k$, a half-turn
+bit $e$ and a sign $\sigma\in\{-1,1\}$. At each of the four corners of the
+viewing rectangle it tests whether every rotation in the box satisfies
+\[
+ \sigma\langle N_e q_j(r)\widehat G_k,A_a\rangle
+ > \|N_e\|\,(\|A_j\|^2+2^{-60})
+\]
+in the unscaled units of Definition~\ref{def:orbit_score}.
 \end{definition}
 ```
 
-:::theorem "thm:dom_leaf_sound" (lean := "Cayley.Pack.pDomOK_sound, Cayley.Pack.pChartOK_sound, Cayley.Pack.pOrbitOK_sound") (uses := "def:dom_leaf, thm:coef_bound, lem:group_approx")
-If a domain leaf passes on a box, then no point of the box with $`u^2 + v^2 \le 1` and
-$`|r_i| \le 2` is reduced.
+:::theorem "thm:dom_leaf_sound" (lean := "Cayley.Projective.poseMin_le, Cayley.Projective.beats_mix, Cayley.Projective.beats_box, Cayley.Projective.corner_beats, Cayley.Projective.domain_sound") (uses := "def:dom_leaf, lem:quat_score, lem:group_approx")
+A passing domain leaf contains no admissible point.
 :::
 
 ```tex
 \begin{theorem}
 \label{thm:dom_leaf_sound}
-\lean{Cayley.Pack.pDomOK_sound, Cayley.Pack.pChartOK_sound, Cayley.Pack.pOrbitOK_sound}
+\lean{Cayley.Projective.poseMin_le, Cayley.Projective.beats_mix, Cayley.Projective.beats_box, Cayley.Projective.corner_beats, Cayley.Projective.domain_sound}
 \leanok
-\uses{def:dom_leaf, thm:coef_bound, lem:group_approx}
-If a domain leaf passes on a box, then no point of the box with $u^2 + v^2 \le 1$ and
-$|r_i| \le 2$ is reduced.
+\uses{def:dom_leaf, lem:quat_score, lem:group_approx}
+A passing domain leaf contains no admissible point.
 \end{theorem}
 ```
 
 :::proof "thm:dom_leaf_sound"
-The disk and wedge tests are monotonicity arguments on the box. The chart and orbit
-tests bound polynomials from below with {bpref "thm:coef_bound"}[]; for the orbit test,
-the error of the tabulated rotations is bounded with {bpref "lem:group_approx"}[] and the
-fact that the entries of a rotation are at most $`1` in absolute value.
+Fix a viewing corner. The left side has the form
+$`C+\rho(\alpha+\beta s_0+\gamma s_1)`, while the right side is constant.
+On a coordinate interval with centre $`l` and radius $`h`, the minimum
+of $`mx` is $`ml-|m|h`. Since $`\rho\ge0`, we may first minimize the
+two direction terms independently and then minimize the resulting
+linear term in $`\rho`. The integer checker clears positive denominators,
+checks positivity of this minimum and squares both sides to remove the norm.
+
+Now fix any rotation in the box. With the same sign at all four
+viewing corners, the left side is affine in each viewing coordinate.
+The right side is convex in each by the triangle inequality.
+The strict inequality persists as we interpolate along each axis.
+By {bpref "lem:group_approx"}[] the corresponding exact score strictly
+beats the winner, contradicting {bpref "lem:quat_score"}[].
 :::
 
 ```tex
 \begin{proof}
 \leanok
-The disk and wedge tests are monotonicity arguments on the box. The chart and orbit
-tests bound polynomials from below with Theorem~\ref{thm:coef_bound}; for the orbit test,
-the error of the tabulated rotations is bounded with Lemma~\ref{lem:group_approx} and the
-fact that the entries of a rotation are at most $1$ in absolute value.
+Fix a viewing corner. The left side has the form
+$C+\rho(\alpha+\beta s_0+\gamma s_1)$, while the right side is constant.
+On a coordinate interval with centre $l$ and radius $h$, the minimum
+of $mx$ is $ml-|m|h$. Since $\rho\ge0$, we may first minimize the
+two direction terms independently and then minimize the resulting
+linear term in $\rho$. The integer checker clears positive denominators,
+checks positivity of this minimum and squares both sides to remove the norm.
+
+Now fix any rotation in the box. With the same sign at all four
+viewing corners, the left side is affine in each viewing coordinate.
+The right side is convex in each by the triangle inequality.
+The strict inequality persists as we interpolate along each axis.
+By Lemma~\ref{lem:group_approx} the corresponding exact score strictly
+beats the winner, contradicting Lemma~\ref{lem:quat_score}.
 \end{proof}
 ```
